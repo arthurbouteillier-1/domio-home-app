@@ -128,6 +128,11 @@
       window.addEventListener('message', function (ev) {
         var d = ev.data || {};
         if (!APP_FRAME.test(ev.origin) || !ev.source || !fromOurFrame(ev.source)) return;
+        if (d.type === 'domio:reload') {
+          ev.source.postMessage({ type: 'domio:reloading' }, ev.origin);
+          setTimeout(function () { location.reload(); }, 60);
+          return;
+        }
         if (d.type === 'domio:cred-open' && typeof d.id === 'string') { credOpen(ev, d); return; }
         if (d.type === 'domio:cred-result' && credTo && d.id === credTo.id && ev.source === credTo.source) {
           if (d.ok) { credClose(); return; }
