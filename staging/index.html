@@ -70,7 +70,7 @@
   <script>
     (function () {
       'use strict';
-      var APP_URL = 'https://script.google.com/macros/s/AKfycbxF4u3z8H1DodRCcEqq9lLmDHjWuaeve9RFGwHD8nEzR4Q0e789xaWjtfL7516cd4jp3A/exec', STORE = 'domio.linkkey.staging';
+      var APP_URL = 'https://script.google.com/macros/s/AKfycbxF4u3z8H1DodRCcEqq9lLmDHjWuaeve9RFGwHD8nEzR4Q0e789xaWjtfL7516cd4jp3A/exec', STORE = 'domio.linkkey.staging', TOK = 'domio.token.staging';
       var m = /[#&]k=([A-Za-z0-9_-]{20,100})/.exec(location.hash), key = m ? m[1] : null;
       try { if (key) localStorage.setItem(STORE, key); else key = localStorage.getItem(STORE); } catch (e) { }
       if (!key) {
@@ -131,6 +131,19 @@
         if (d.type === 'domio:reload') {
           ev.source.postMessage({ type: 'domio:reloading' }, ev.origin);
           setTimeout(function () { location.reload(); }, 60);
+          return;
+        }
+        if (d.type === 'domio:tok-get') {
+          var kept = null;
+          try { kept = localStorage.getItem(TOK); } catch (e) { }
+          ev.source.postMessage({ type: 'domio:tok', token: kept }, ev.origin);
+          return;
+        }
+        if (d.type === 'domio:tok-set') {
+          try {
+            if (typeof d.token === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(d.token)) localStorage.setItem(TOK, d.token);
+            else if (d.token == null) localStorage.removeItem(TOK);
+          } catch (e) { }
           return;
         }
         if (d.type === 'domio:cred-open' && typeof d.id === 'string') { credOpen(ev, d); return; }
