@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTl7/aCvxHmTZY034Tw1Y9e3qnSxEL68j9KbtvCUBHo='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Your code</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f1e6">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #f8f1e6; }
+    body { font: 16px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; color: #3a2e27; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; min-height: 100vh; }
+    main { width: min(420px, 100%); background: #fffaf2; border-radius: 26px; padding: 28px 24px; text-align: center;
+      box-shadow: 0 2px 0 rgba(90,60,40,.05), 0 14px 32px -12px rgba(90,60,40,.35); display: grid; gap: 16px; }
+    h1 { margin: 0; font: 600 24px/1.2 Georgia, serif; }
+    p { margin: 0; color: #6b5a4e; }
+    #code { font: 700 40px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 8px; background: #f8f1e6; border-radius: 14px; padding: 14px 8px; -webkit-user-select: all; user-select: all; }
+    button { -webkit-appearance: none; appearance: none; border: 0; cursor: pointer; min-height: 48px; border-radius: 999px; font: 700 16px -apple-system, sans-serif; background: #c2603f; color: #fff; }
+    button.done { background: #5b8a5a; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Your code</h1>
+    <div id="code" aria-live="polite"></div>
+    <button id="copy" type="button">Copy code</button>
+    <p id="msg">Copy it, then go back to Domio Home and paste it in.</p>
+    <p id="none" hidden>This link has no code. Ask for a new one in Domio Home.</p>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var m = /[#&]c=(\d{6})(?:&|$)/.exec(location.hash), code = m ? m[1] : null;
+      try { history.replaceState(null, '', location.pathname); } catch (e) { }
+      var codeEl = document.getElementById('code'), btn = document.getElementById('copy');
+      if (!code) { codeEl.hidden = true; btn.hidden = true; document.getElementById('msg').hidden = true; document.getElementById('none').hidden = false; return; }
+      codeEl.textContent = code;
+      function done() { btn.textContent = 'Copied ✓'; btn.className = 'done'; setTimeout(function () { btn.textContent = 'Copy code'; btn.className = ''; }, 2500); }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(codeEl);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { if (document.execCommand('copy')) done(); } catch (e) { }
+      }
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+        else fallback();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Mv55MI8Jl9lLcoiJcXT2WYqG1NhZbAKfw1IMC++5tM=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.gstatic.com/recaptcha/; frame-src https://script.google.com https://*.googleusercontent.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src https://www.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+  <title>Domio Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f1e6">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Domio">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f8f1e6; overflow: hidden; }
+    body { font: 16px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; color: #3a2e27; }
+    #app { position: fixed; border: 0; display: block;
+      top: env(safe-area-inset-top); right: env(safe-area-inset-right);
+      bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left);
+      width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+      height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; transition: opacity .3s; pointer-events: none; }
+    #loading.gone { opacity: 0; }
+    [hidden] { display: none !important; }
+    #loading svg { animation: bob 1.6s ease-in-out infinite; }
+    #cred { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: var(--c-bg, #f8f1e6); font-family: var(--c-body, -apple-system, sans-serif); color: var(--c-ink, #3a2e27); overflow: auto; }
+    #cred form { width: min(440px, 100%); background: var(--c-surface, #fffaf2); border-radius: 26px; padding: 26px 24px;
+      box-shadow: 0 2px 0 rgba(90,60,40,.05), 0 14px 32px -12px rgba(90,60,40,.35); display: grid; gap: 14px; }
+    #cred h2 { margin: 0; font: 600 26px/1.2 var(--c-display, Georgia, serif); }
+    #cred p { margin: 0; color: var(--c-soft, #6b5a4e); }
+    #cred label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--c-soft, #6b5a4e); }
+    #cred input { -webkit-appearance: none; appearance: none; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 16px; border-radius: 14px;
+      border: 1.5px solid var(--c-line, #eadccb); background: var(--c-surface2, #fbf3e7); color: var(--c-ink, #3a2e27); font: 600 16px/1.3 var(--c-body, sans-serif); outline: none; }
+    #cred input:focus { border-color: var(--c-accent, #c2603f); box-shadow: 0 0 0 4px var(--c-accent-soft, #f6dccf); }
+    #cred .go { -webkit-appearance: none; appearance: none; border: 0; cursor: pointer; min-height: 48px; border-radius: 999px; font: 700 16px var(--c-body, sans-serif);
+      background: var(--c-accent, #c2603f); color: var(--c-accent-ink, #fff); }
+    #cred .go:disabled { opacity: .6; }
+    #cred .back { -webkit-appearance: none; appearance: none; border: 0; background: none; cursor: pointer; justify-self: start; padding: 4px 0;
+      font: 700 14px var(--c-body, sans-serif); color: var(--c-accent, #c2603f); }
+    #cred .err { color: var(--c-danger, #b5443a); font-weight: 700; }
+    #cred .note { font-size: 12px; }
+    .grecaptcha-badge { visibility: hidden; }
+
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+  </style>
+</head>
+<body>
+  <div id="loading" aria-live="polite">
+    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M10 30L32 11l22 19v22a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#f1d8c9" stroke="#c2603f" stroke-width="3" stroke-linejoin="round"/><path d="M26 55V41h12v14" fill="#fffaf2" stroke="#c2603f" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="29" r="4" fill="#e3b04b"/></svg>
+    <div>Opening Domio Home…</div>
+  </div>
+  <div id="nokey" hidden style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
+    <p>Domio Home page could not be loaded</p>
+  </div>
+  <iframe id="app" aria-label="Domio Home" allow="clipboard-write"></iframe>
+  <div id="cred" hidden>
+    <form id="cred-form" method="post" action="#" autocomplete="on" novalidate>
+      <h2 id="cred-title"></h2>
+      <p id="cred-lead"></p>
+      <label><span id="cred-email-label"></span><input id="username" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label><span id="cred-pw-label"></span><input id="password" name="password" type="password" autocomplete="current-password"></label>
+      <p id="cred-err" class="err" hidden></p>
+      <button id="cred-go" class="go" type="submit"></button>
+      <p id="cred-note" class="note" hidden></p>
+      <button id="cred-back" class="back" type="button"></button>
+    </form>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var framed = true;
+      try { framed = window.top !== window.self; } catch (e) { framed = true; }
+      if (framed) {
+        document.getElementById('loading').hidden = true;
+        document.getElementById('app').hidden = true;
+        document.getElementById('nokey').hidden = false;
+        return;
+      }
+      var APP_URL = 'https://script.google.com/macros/s/AKfycbyxLhTVNnlNt1FAM4ZSbF0MZu2QYk59PbzqePJMI64513k8u3wRoCqMYan8_gVfVTavOg/exec', STORE = 'domio.linkkey.live', TOK = 'domio.token.live';
+      var m = /[#&]k=([A-Za-z0-9_-]{20,100})/.exec(location.hash), key = m ? m[1] : null;
+      try { if (key) localStorage.setItem(STORE, key); else key = localStorage.getItem(STORE); } catch (e) { }
+      if (!key) {
+        document.getElementById('loading').hidden = true;
+        document.getElementById('app').hidden = true;
+        document.getElementById('nokey').hidden = false;
+        return;
+      }
+      if (!m) history.replaceState(null, '', '#k=' + key);
+      document.getElementById('app').src = APP_URL + '?k=' + encodeURIComponent(key);
+      var APP_FRAME = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+      var frame = document.getElementById('app'), cred = document.getElementById('cred'), form = document.getElementById('cred-form');
+      var credTo = null;
+      function fromOurFrame(src) {
+        var w = src;
+        for (var i = 0; i < 6 && w; i++) {
+          if (w === frame.contentWindow) return true;
+          try { if (w === w.parent) return false; w = w.parent; } catch (e) { return false; }
+        }
+        return false;
+      }
+      function el(id) { return document.getElementById(id); }
+      function credClose() { cred.hidden = true; credTo = null; el('password').value = ''; el('cred-err').hidden = true; }
+      function credOpen(ev, d) {
+        var t = d.text || {}, look = d.look || {};
+        var map = { bg: 'bg', surface: 'surface', surface2: 'surface2', ink: 'ink', soft: 'soft', muted: 'muted', line: 'line', accent: 'accent',
+          accentInk: 'accent-ink', accentSoft: 'accent-soft', danger: 'danger', display: 'display', body: 'body' };
+        Object.keys(map).forEach(function (k) { if (typeof look[k] === 'string' && look[k].length < 200) cred.style.setProperty('--c-' + map[k], look[k]); });
+        if (typeof look.fonts === 'string' && /^https:\/\/fonts\.googleapis\.com\/css2\?/.test(look.fonts) && !el('cred-fonts')) {
+          var l = document.createElement('link'); l.id = 'cred-fonts'; l.rel = 'stylesheet'; l.href = look.fonts; document.head.appendChild(l);
+        }
+        el('cred-title').textContent = t.title || ''; el('cred-lead').textContent = t.lead || '';
+        el('cred-email-label').textContent = t.email || ''; el('cred-pw-label').textContent = t.password || '';
+        el('username').placeholder = t.emailPh || ''; el('cred-go').textContent = t.submit || 'OK'; el('cred-back').textContent = t.back || '';
+        el('cred-note').textContent = t.note || ''; el('cred-note').hidden = !t.note;
+        el('cred-go').disabled = false; el('cred-err').hidden = true;
+        credTo = { source: ev.source, origin: ev.origin, id: d.id, text: t };
+        cred.hidden = false;
+        ev.source.postMessage({ type: 'domio:cred-ack', id: d.id }, ev.origin);
+        setTimeout(function () { (el('username').value ? el('password') : el('username')).focus(); }, 50);
+      }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!credTo) return;
+        var u = el('username'), p = el('password');
+        if (!u.value) { u.focus(); return; }
+        if (!p.value) { p.focus(); return; }
+        el('cred-go').disabled = true; el('cred-go').textContent = credTo.text.busy || '…'; el('cred-err').hidden = true;
+        credTo.source.postMessage({ type: 'domio:cred-submit', id: credTo.id, email: u.value, password: p.value }, credTo.origin);
+      });
+      el('cred-back').addEventListener('click', function () {
+        if (credTo) credTo.source.postMessage({ type: 'domio:cred-cancel', id: credTo.id }, credTo.origin);
+        credClose();
+      });
+      frame.addEventListener('load', credClose);
+      var CAPTCHA_KEY = /^[A-Za-z0-9_-]{30,60}$/, captchaKey = null, captchaQueue = [];
+      function captchaReply(ev, id, token, error) { ev.source.postMessage({ type: 'domio:captcha-token', id: id, token: token, error: error }, ev.origin); }
+      function captcha(ev, d) {
+        if (!CAPTCHA_KEY.test(d.siteKey || '') || !/^[a-z_]{1,30}$/.test(d.action || '')) { captchaReply(ev, d.id, null, 'bad'); return; }
+        if (captchaKey && captchaKey !== d.siteKey) { captchaReply(ev, d.id, null, 'reload'); return; }
+        var run = function () {
+          window.grecaptcha.ready(function () {
+            window.grecaptcha.execute(d.siteKey, { action: d.action }).then(function (t) { captchaReply(ev, d.id, t, null); },
+              function () { captchaReply(ev, d.id, null, 'failed'); });
+          });
+        };
+        if (window.grecaptcha && window.grecaptcha.execute) { run(); return; }
+        captchaQueue.push(run);
+        if (captchaKey) return;
+        captchaKey = d.siteKey;
+        var sc = document.createElement('script');
+        sc.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(d.siteKey);
+        sc.async = true;
+        sc.onload = function () { captchaQueue.splice(0).forEach(function (f) { f(); }); };
+        sc.onerror = function () { captchaKey = null; captchaQueue = []; captchaReply(ev, d.id, null, 'unreachable'); };
+        document.head.appendChild(sc);
+      }
+      window.addEventListener('message', function (ev) {
+        var d = ev.data || {};
+        if (!APP_FRAME.test(ev.origin) || !ev.source || !fromOurFrame(ev.source)) return;
+        if (d.type === 'domio:reload') {
+          ev.source.postMessage({ type: 'domio:reloading' }, ev.origin);
+          setTimeout(function () { location.reload(); }, 60);
+          return;
+        }
+        if (d.type === 'domio:tok-get') {
+          var kept = null;
+          try { kept = localStorage.getItem(TOK); } catch (e) { }
+          ev.source.postMessage({ type: 'domio:tok', token: kept }, ev.origin);
+          return;
+        }
+        if (d.type === 'domio:tok-set') {
+          try {
+            if (typeof d.token === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(d.token)) localStorage.setItem(TOK, d.token);
+            else if (d.token == null) localStorage.removeItem(TOK);
+          } catch (e) { }
+          return;
+        }
+        if (d.type === 'domio:cred-open' && typeof d.id === 'string') { credOpen(ev, d); return; }
+        if (d.type === 'domio:captcha' && typeof d.id === 'string') { captcha(ev, d); return; }
+        if (d.type === 'domio:cred-result' && credTo && d.id === credTo.id && ev.source === credTo.source) {
+          if (d.ok) { credClose(); return; }
+          el('cred-go').disabled = false; el('cred-go').textContent = credTo.text.submit || 'OK';
+          el('cred-err').textContent = String(d.error || ''); el('cred-err').hidden = false;
+          el('password').value = ''; el('password').focus();
+          return;
+        }
+        if (d.type !== 'domio:hello' || typeof d.nonce !== 'string') return;
+        ev.source.postMessage({ type: 'domio:welcome', nonce: d.nonce }, ev.origin);
+        document.getElementById('loading').classList.add('gone');
+      });
+      document.getElementById('app').addEventListener('load', function () {
+        setTimeout(function () { document.getElementById('loading').classList.add('gone'); }, 2500);
+      });
+    })();
+  </script>
+</body>
+</html>

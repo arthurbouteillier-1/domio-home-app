@@ -1,2 +1,3 @@
-# domio-home-app
-Wrapper page for the Domio Home App
+# Domio Home
+
+Generated files. Edit in the private source repository, not here.
